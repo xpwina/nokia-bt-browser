@@ -1,0 +1,7 @@
+MIDlet-1: NokiaBrowser, , nokia.browser.NokiaBrowser
+MIDlet-Name: NokiaBrowser
+MIDlet-Version: 1.5.0
+MIDlet-Vendor: nokrelay
+MIDlet-Description: Nokia Bluetooth Browser
+MicroEdition-Configuration: CLDC-1.1
+MicroEdition-Profile: MIDP-2.0

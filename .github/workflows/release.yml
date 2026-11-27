@@ -1,0 +1,120 @@
+name: Release
+
+# 推送 v* 标签时自动构建两端产物并创建 GitHub Release
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  nokia:
+    name: 构建诺基亚 J2ME 包
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: 编译 + 预校验 + 打包
+        working-directory: nokia-s40
+        run: |
+          chmod +x build.sh
+          JAVA8_HOME="$JAVA_HOME" ./build.sh
+
+      - name: 产出物
+        uses: actions/upload-artifact@v4
+        with:
+          name: nokia-s40
+          path: |
+            nokia-s40/NokiaBrowser.jar
+            nokia-s40/client.jad
+
+  android:
+    name: 构建安卓 APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 编译 + 签名 APK
+        working-directory: android-relay
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
+        run: |
+          chmod +x build-apk.sh
+          ./build-apk.sh
+
+      - name: 产出物
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: dist/nokia-relay-debug.apk
+
+  release:
+    name: 创建 Release
+    needs: [nokia, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载构建产物
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: 汇总文件
+        run: |
+          mkdir -p release
+          cp artifacts/nokia-s40/NokiaBrowser.jar release/
+          cp artifacts/nokia-s40/client.jad release/
+          cp artifacts/android-apk/nokia-relay-debug.apk release/
+          ls -la release
+
+      - name: 发布
+        uses: softprops/action-gh-release@v2
+        with:
+          name: 诺基亚蓝牙浏览器 ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          files: |
+            release/NokiaBrowser.jar
+            release/client.jad
+            release/nokia-relay-debug.apk
+          body: |
+            ## 诺基亚蓝牙浏览器 ${{ github.ref_name }}
+
+            用安卓手机当"猫"，让诺基亚 S40 老手机通过蓝牙串口 (SPP) 上网。
+
+            ### 下载
+
+            | 文件 | 说明 | 安装 |
+            |---|---|---|
+            | `nokia-relay-debug.apk` | 安卓中继端 (Android 5.0+) | 直接安装，覆盖旧版即可 |
+            | `NokiaBrowser.jar` | 诺基亚浏览器 (MIDP 2.0 / CLDC 1.1) | 与 jad 放同一目录 |
+            | `client.jad` | 诺基亚安装描述文件 | 在手机上打开此文件安装 |
+
+            ### 使用步骤
+
+            1. 安卓打开中继 App →「启动服务」→「可被发现」，保持亮屏
+            2. 诺基亚打开 NokiaBrowser → 搜索蓝牙设备 → 选中安卓手机 → 连接
+            3. 首页即网站导航；菜单可输入网址、搜索、加书签、看历史
+
+            ### 本次更新
+
+            - 诺基亚端：首页网站导航（24 分类 / 160+ 站点）、历史与书签、分页传输、
+              触底/触顶自动翻页、加载完自动显示链接光标
+            - 安卓端：搜索引擎下拉（14 个引擎）、屏幕常亮开关、页面内容无字节上限、
+              网页精简与分页缓存
