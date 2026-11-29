@@ -48,6 +48,9 @@ public class NokiaBrowser extends MIDlet implements CommandListener {
     Command cmdDelete;      // 删除
     Command cmdClear;       // 清空
 
+    // 诊断
+    Command cmdSysInfo;     // 设备信息
+
     // 日志页命令
     Command cmdLogClear;
 
@@ -110,6 +113,8 @@ public class NokiaBrowser extends MIDlet implements CommandListener {
         cmdDelete = new Command("删除", Command.ITEM, 1);
         cmdClear = new Command("清空", Command.ITEM, 2);
 
+        cmdSysInfo = new Command("设备信息", Command.ITEM, 3);
+
         cmdLogClear = new Command("清空", Command.ITEM, 2);
 
         canvas = new BrowserCanvas(this);
@@ -123,6 +128,7 @@ public class NokiaBrowser extends MIDlet implements CommandListener {
         connectForm.removeCommand(cmdConnect);
         connectForm.removeCommand(cmdExit);
         connectForm.addCommand(cmdResearch);
+        connectForm.addCommand(cmdSysInfo);
         connectForm.addCommand(cmdExit);
         connectForm.setCommandListener(this);
         Display.getDisplay(this).setCurrent(connectForm);
@@ -133,7 +139,9 @@ public class NokiaBrowser extends MIDlet implements CommandListener {
         } catch (Throwable t) {
             Logx.e("midlet", "蓝牙初始化失败: " + t);
             connectForm.append(new StringItem(null,
-                    "\n蓝牙 API 初始化失败: " + t + "\n该机型可能不支持 JSR-82 (Bluetooth API)"));
+                    "\n蓝牙 API 初始化失败: " + t
+                    + "\n本机缺少 JSR-82 蓝牙 API。"
+                    + "\n可点「设备信息」查看本机支持的 Java 能力。"));
         }
     }
 
@@ -238,6 +246,24 @@ public class NokiaBrowser extends MIDlet implements CommandListener {
         Display.getDisplay(this).setCurrent(logForm);
     }
 
+    /** 设备能力自检页: 列出本机支持的 Java API, 便于定位机型限制 */
+    private void showSysInfo() {
+        final Displayable prev = Display.getDisplay(this).getCurrent();
+        Form f = new Form("设备信息");
+        Vector lines = SysInfo.build();
+        for (int i = 0; i < lines.size(); i++) {
+            f.append(new StringItem(null, (String) lines.elementAt(i)));
+        }
+        f.addCommand(cmdBack);
+        f.setCommandListener(new CommandListener() {
+            public void commandAction(Command c, Displayable d) {
+                Display.getDisplay(NokiaBrowser.this)
+                        .setCurrent(prev != null ? prev : connectForm);
+            }
+        });
+        Display.getDisplay(this).setCurrent(f);
+    }
+
     private void showAlert(String title, String msg) {
         Alert a = new Alert(title, msg, null, AlertType.INFO);
         a.setTimeout(2500);
@@ -256,6 +282,8 @@ public class NokiaBrowser extends MIDlet implements CommandListener {
         if (d == connectForm) {
             if (c == cmdResearch) {
                 showConnect();
+            } else if (c == cmdSysInfo) {
+                showSysInfo();
             } else if (c == cmdConnect) {
                 int idx = deviceList.getSelectedIndex();
                 if (idx >= 0 && idx < found.size()) {
@@ -293,6 +321,8 @@ public class NokiaBrowser extends MIDlet implements CommandListener {
                 canvas.backNav();
             } else if (c == cmdLog) {
                 showLog();
+            } else if (c == cmdSysInfo) {
+                showSysInfo();
             } else if (c == cmdDisconnect) {
                 Logx.i("ui", "用户断开蓝牙");
                 if (bt != null) {

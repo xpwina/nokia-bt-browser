@@ -71,6 +71,7 @@ public class BrowserCanvas extends Canvas {
         addCommand(app.cmdRefresh);
         addCommand(app.cmdBackNav);
         addCommand(app.cmdLog);
+        addCommand(app.cmdSysInfo);
         addCommand(app.cmdDisconnect);
         addCommand(app.cmdExitApp);
         setCommandListener(app);
