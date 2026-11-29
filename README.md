@@ -77,6 +77,24 @@ nokia-bt-browser/
 - `<title>` 标题：粗体独占一行
 - 操作：▲▼滚动、◀▶切换链接、中键打开；左软键菜单含 下一页/上一页/输入网址/搜索/刷新/后退/日志/断开
 
+## 机型兼容性
+
+| 机型 | 平台 | 结果 |
+|---|---|---|
+| Nokia C1-02 等 S40 | Nokia S40 | 正常，搜索/连接/浏览可用 |
+| OPPO 功能机 | MTK MAUI | 不可用，见下 |
+
+MTK MAUI 机型的实测结论（v1.6.0 设备信息页）：
+
+- 系统属性 `bluetooth.api.version=1.1`、`obex.api.version=1.1` 都存在，
+  但 `javax.bluetooth.*` 五个类（LocalDevice / DiscoveryAgent / DiscoveryListener /
+  RemoteDevice / ServiceRecord）在运行时全部加载失败，抛 `NoClassDefFoundError`。
+  这是按"权限域"开放可选包的行为，未签名 MIDlet 被挡。
+- 自签名（RSA 1024 / SHA1，jad 带证书链与 `MIDlet-Jar-RSA-SHA1`）后安装时
+  直接报「Java 应用程序安全认证失败」，该机型不接受自签名证书，只能走 CA 签发证书。
+- 可用的替代能力：`HttpConnection`、`SocketConnection`、`CommConnection`、
+  `FileConnection`（JSR-75 1.0）、PIM、Media、Nokia UI API。
+
 ## 构建
 
 ### 1. 安卓中继端（Android 5.0 ~ 最新版本）
