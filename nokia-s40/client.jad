@@ -4,7 +4,7 @@ MIDlet-Version: 1.6.0
 MIDlet-Vendor: nokrelay
 MIDlet-Description: 诺基亚蓝牙浏览器 - 通过安卓手机中继上网
 MIDlet-Jar-URL: NokiaBrowser.jar
-MIDlet-Jar-Size: 48794
+MIDlet-Jar-Size: 48835
 MicroEdition-Configuration: CLDC-1.1
 MicroEdition-Profile: MIDP-2.0
 MIDlet-Permissions: javax.microedition.io.Connector.bluetooth.client

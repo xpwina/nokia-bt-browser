@@ -112,6 +112,23 @@ nokia-bt-browser/
 - 机型要求：支持 JSR-82（Bluetooth API）与 CLDC 1.1 的 S40（如 6300/6500/5200/5310 等）
 - 注意：本工程源码严格按 CLDC 1.1/MIDP 2.0 语法编写（无泛型/无增强 for 等）
 
+### 3. 自签名安装包（MTK / OPPO 等按权限域管控 API 的机型）
+
+有些机型系统里登记了 `bluetooth.api.version`，但未签名的 MIDlet 加载
+`javax.bluetooth.*` 会抛 `NoClassDefFoundError`（可选包按"权限域"开放）。
+签名后可进入第三方受信域，可能获得 JSR-82 访问权：
+
+```sh
+cd nokia-s40
+./sign.sh      # 产出 dist/signed/NokiaBrowser.jar + client.jad
+```
+
+脚本会生成自签名证书（RSA 1024 / SHA1，老机型兼容性最好）、签名 jar，
+并在 jad 中写入 `MIDlet-Certificate-1-1` 与 `MIDlet-Jar-RSA-SHA1`。
+
+> 若签名版仍无法加载蓝牙，说明该机型把 JSR-82 限制在厂商/运营商域，
+> 只能换机或用离线模式。
+
 ## 发布（GitHub Release）
 
 推送 `v*` 标签即自动构建两端产物并创建 Release（见 [.github/workflows/release.yml](.github/workflows/release.yml)）：

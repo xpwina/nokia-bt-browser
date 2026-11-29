@@ -5,3 +5,4 @@ MIDlet-Vendor: nokrelay
 MIDlet-Description: Nokia Bluetooth Browser
 MicroEdition-Configuration: CLDC-1.1
 MicroEdition-Profile: MIDP-2.0
+MIDlet-Permissions: javax.microedition.io.Connector.bluetooth.client
